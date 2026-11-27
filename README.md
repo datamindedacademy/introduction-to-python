@@ -1,6 +1,7 @@
 # Introduction to Python
 
 [![Dataminded Academy](https://raw.githubusercontent.com/datamindedacademy/branding/main/assets/badge.svg)](https://github.com/datamindedacademy)
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/datamindedacademy/introduction-to-python)
 
 Course material for the Dataminded Academy course *Introduction to Python*: your
 development environment and the programming fundamentals.
@@ -49,3 +50,6 @@ on Windows, macOS and Linux, and installs Python for you. Any text editor works.
 
 `uv sync` installs Python 3.13 if needed and creates `.venv`, with the packages the
 exercises use. Start with [`exercises/python/`](exercises/python/).
+
+If your laptop setup does not work in time, use the Codespaces button at the top. It
+opens the same tools in the browser.
