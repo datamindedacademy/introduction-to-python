@@ -1,0 +1,1003 @@
+---
+layout: section
+---
+
+# Language <span class="dm-accent">fundamentals</span>
+
+<!--
+The biggest block of the course. Variables, types, collections, control flow and functions, each followed by an exercise. All examples use weather station data, and all numbers are made up.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# Variables are <span class="dm-accent">names</span> for values
+
+<div class="split">
+<div>
+
+```python {all|1-4|6|7-8|all}
+wind_kmh = 75.5
+temperature_c = 7.3
+station_id = "WS-0042"
+ALARM_LIMIT_KMH = 85
+
+wind_kmh = 80.5
+print(wind_kmh)
+print(temperature_c)
+```
+
+<v-click>
+
+```text
+80.5
+7.3
+```
+
+</v-click>
+</div>
+
+<div class="names" v-click>
+  <div class="row"><span class="name">wind_kmh</span><span class="arrow old">⇢</span><span class="val old">75.5</span></div>
+  <div class="row"><span class="name"></span><span class="arrow">→</span><span class="val now">80.5</span></div>
+  <div class="row"><span class="name">temperature_c</span><span class="arrow">→</span><span class="val">7.3</span></div>
+  <div class="row"><span class="name">station_id</span><span class="arrow">→</span><span class="val">"WS-0042"</span></div>
+  <div class="row"><span class="name">ALARM_LIMIT_KMH</span><span class="arrow">→</span><span class="val">85</span></div>
+</div>
+</div>
+
+<p class="note"><code>=</code> is <b>assignment</b>: it gives a value a name. By convention: <code>snake_case</code> for variables, <code>CAPITALS</code> for <b>constants</b>.</p>
+
+<p class="ask" v-click><b>Question</b>After <code>wind_kmh = 80.5</code>, what happens to the bytes that held 75.5?</p>
+
+<style>
+.slidev-code { font-size: 15px !important; line-height: 1.45 !important; }
+.note { margin-top: 10px !important; font-size: 15px; }
+.ask { margin-top: 10px !important; }
+.names { display: flex; flex-direction: column; gap: 8px; }
+.names .row { display: flex; align-items: center; gap: 12px; }
+.names .name { width: 150px; text-align: center; font-family: monospace; font-size: 15px; color: #fff; background: var(--dm-premium); border-radius: 99px; padding: 6px 0; }
+.names .name:empty { background: none; }
+.names .arrow { color: var(--dm-connecting); font-size: 22px; }
+.names .val { min-width: 90px; text-align: center; font-family: monospace; font-size: 16px; padding: 6px 12px; border-radius: 6px; background: var(--dm-authentic); border: 1.5px solid var(--dm-connecting); color: var(--dm-premium); }
+.names .now { font-weight: 700; border-width: 2.5px; }
+.names .old { opacity: 0.45; border-style: dashed; text-decoration: line-through; }
+.names .arrow.old { border: none; background: none; text-decoration: none; }
+</style>
+
+<!--
+The equals sign does not mean mathematical equality, it means: give this value this name. No declaration, no type, no semicolon, no end keyword. Assigning again to the same name simply points it at a new value. If you know MATLAB: there is no output echo, nothing prints unless you call print. On names: lower case with underscores, called snake case, for variables. A constant is a value that should not change while the script runs, such as an alarm limit or a conversion factor, and by convention its name is in capitals. Python has no real constants: it lets you assign to ALARM_LIMIT_KMH again without complaint. The capitals tell the reader, and an assistant, not to. Question on the slide: let them guess first. Nothing points at that 75.5 any more. CPython counts how many names refer to each value, and when the count drops to zero it frees the memory at once. You never free memory yourself in Python. This is called garbage collection.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# Every value has a <span class="dm-accent">type</span>
+
+<p class="why"><b>Why</b>The type decides what an operation does: <code>7 + 5</code> is 12, <code>"7" + "5"</code> is "75".</p>
+
+```python
+station_id = "WS-0042"  # str: text, a string
+sensor_count = 4        # int: whole number
+wind_ms = 20.8          # float: decimal number
+is_windy = True         # bool: True or False
+observer = None         # None: no value (yet)
+
+print(type(wind_ms))
+```
+
+```text
+<class 'float'>
+```
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+Every value has a type, and the type decides what you can do with it. Text is str, whole numbers int, decimals float, and truth values bool. None is the explicit "nothing here yet". Python works out the type from the value, so you do not declare it.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# Text that looks like a number is <span class="dm-accent">still text</span>
+
+```python {all|1-3|5-6|all}
+text = "75.5"
+wind_kmh = float(text)
+print(wind_kmh + 1)            # 76.5
+
+count = 3
+print("Gusts: " + count)
+```
+
+<v-click>
+
+```text
+TypeError: can only concatenate str (not "int") to str
+```
+
+</v-click>
+
+<p class="note"><code>float(text)</code> <b>converts</b> text to a number. Python never converts for you.</p>
+
+<p class="ask" v-click><b>Question</b><code>"75.5" * 2</code> gives no error. What does it print?</p>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+Text read from a file or typed by a user is always a string, even if it looks like a number. Use float, int and str to convert. Python does not convert silently: adding text and a number is an error, and that is a feature. Here is our first error message, notice that it tells you the kind of error and what went wrong. We read a full one just before the exercise. Question on the slide: it prints 75.575.5. On text, the star repeats. So a wrong type does not always crash: sometimes it gives a wrong result, which is worse.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# <span class="dm-accent">f-strings</span> put values inside text
+
+<p class="why"><b>Why</b>Every result you report is text with numbers in it: a log line, a file name, a plot title. An f-string sets the decimals and the unit in one place.</p>
+
+```python {all|3|4|all}
+station_id = "WS-0042"
+wind_kmh = 75.5
+print(f"Station {station_id}: {wind_kmh:.1f} km/h")
+print(f"{wind_kmh * 0.621371:.0f} mph")
+print("WS" in station_id, station_id.lower())
+print("20.8 m/s".split())
+```
+
+<v-click>
+
+```text
+Station WS-0042: 75.5 km/h
+47 mph
+True ws-0042
+['20.8', 'm/s']
+```
+
+</v-click>
+
+<p class="note">A <b>method</b> is a function you call on a value with a dot: <code>station_id.lower()</code></p>
+
+<style>
+.slidev-code { font-size: 15px !important; line-height: 1.4 !important; }
+</style>
+
+<!--
+Put an f before the quote and you can place any expression inside curly braces. After the colon you control the format: .1f means one decimal place, .0f none. Strings also have methods such as lower, upper, strip, split and replace, called with a dot. split cuts a text at the spaces and gives the pieces as a list, which is how you separate a value from its unit. Lists are the next block. Both single and double quotes work, pick one style and stay with it. Why it matters: a number printed as 46.9135105 with no unit is how reports go wrong. Formatting is where the reader meets your result.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# A comparison gives a <span class="dm-accent">boolean</span>: True or False
+
+```python {all|1-4|5-6|7|8|all}
+wind_kmh = 87
+temperature_c = 7
+is_alarm = wind_kmh > 85
+print(is_alarm, type(is_alarm))
+print(wind_kmh > 85 and temperature_c > 30)
+print(wind_kmh > 85 or temperature_c > 30)
+print(not is_alarm)
+print(70 < wind_kmh < 90)
+```
+
+<v-click>
+
+```text
+True <class 'bool'>
+False
+True
+False
+True
+```
+
+</v-click>
+
+<p class="note">Compare with <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>&lt;=</code> <code>==</code> <code>!=</code>. Combine with <b>and</b>, <b>or</b>, <b>not</b>. One <code>=</code> assigns, two <code>==</code> compare.</p>
+
+<style>
+.slidev-code { font-size: 16px !important; line-height: 1.45 !important; }
+</style>
+
+<!--
+A boolean, type bool, has two values: True and False, with a capital. You rarely type them yourself. You get them from a comparison, and you can keep the result in a variable, which is how an alarm flag is made. Boolean logic combines them. and is True only when both sides are True. or is True when at least one side is True. not turns True into False. In Python these are words, not symbols. The last line is a Python extra: you can chain comparisons the way you write them in maths, so a range check is one expression. Two things go wrong often. A single equals sign assigns, a double one compares, and mixing them up is the classic error. And when you mix and with or, and is evaluated first: True or False and False is True. Use brackets and nobody has to remember that. The if statement later on runs on exactly these booleans.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# A number has no unit, so put it <span class="dm-accent">in the name</span>
+
+<p class="why"><b>Why</b>Python stores 75, not 75 km/h. Mix km/h and mph and you get a wrong number, not an error.</p>
+
+<DmColumns class="mt-2">
+<DmColumn header="Written fast" tone="plain">
+
+```python
+w = 75
+t = 7
+calc(w, t)
+```
+
+</DmColumn>
+<DmColumn header="Read easily" tone="violet">
+
+```python
+wind_kmh = 75
+temperature_c = 7
+to_kelvin(temperature_c)
+```
+
+</DmColumn>
+</DmColumns>
+
+<p class="note">Put the unit in the name: <code>ALARM_LIMIT_KMH = 85</code></p>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+From Oliver's Clean Code workshop. Code is read more often than it is written, and single-letter names optimise for writing, not for reading. A good name answers the question before it is asked: which quantity, in which unit. Python style is lowercase with underscores, and capitals for values that never change. There is a bonus today: an AI assistant follows the naming it sees, so good names also improve the code it generates for you. The classic example is the Mars Climate Orbiter in 1999: one team sent thruster data in pound-force seconds, the other read it as newton seconds, and the probe was lost. No error was raised anywhere. The name is the only place the unit can live in plain Python.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# A <span class="dm-accent">traceback</span> is a map to the error
+
+```text {all|1|2-3|4|all}
+Traceback (most recent call last):
+  File "convert.py", line 2, in <module>
+    wind_kmh = float(text)
+ValueError: could not convert string to float: 'seventy'
+```
+
+<v-clicks>
+
+- Line 1 is only a header, it says: read on
+- The middle shows the file, the line number and the code that failed
+- The last line names the error type and what went wrong. Read it first.
+
+</v-clicks>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+Last slide before the exercise, because the exercise makes you read one. When Python fails it prints a traceback. It looks scary and it is the most useful thing it gives you. Start at the bottom: the error type, here ValueError, and the message, which says what could not be converted. Then look one line up: file, line number and the exact code. That is usually all you need to find the problem. An AI assistant can explain a traceback too, but you should be able to find the line yourself. In exercise 07 you handle errors you expect with try and except.
+-->
+
+
+---
+layout: statement
+---
+
+# Exercise 02: <span class="dm-accent">Variables and types</span>
+
+`exercises/python/02-variables-and-types`
+
+<p class="words"><b>Words you can now use</b> variable · assignment · type · string · float · f-string · convert · traceback · boolean</p>
+
+<style>
+.words { font-size: 15px; opacity: 0.9; margin-top: 14px; }
+.words b { margin-right: 8px; }
+</style>
+
+<!--
+The values arrive as text, as they do from a file: convert, split value and unit, format, and read one deliberate type error from the bottom. Every exercise has two or three tasks that state the result. There are no hints: people use the Background section of the README, the slides, help() or an AI assistant. The last task is much harder. Most people will not finish it, and nothing later depends on it.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# A list keeps values <span class="dm-accent">in order</span>
+
+```python {all|1|2|3|4-5|6|all}
+wind_speeds_kmh = [68, 71, 75, 74, 79]
+print(wind_speeds_kmh[0])
+print(len(wind_speeds_kmh))
+wind_speeds_kmh.append(82)
+print(max(wind_speeds_kmh))
+print(sorted(wind_speeds_kmh, reverse=True))
+```
+
+<v-click>
+
+```text
+68
+5
+82
+[82, 79, 75, 74, 71, 68]
+```
+
+</v-click>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+A list holds many values in order, written in square brackets. It can mix types and it grows with append. Careful if you come from MATLAB: this is not a numeric matrix, you cannot multiply a list by two and expect element-wise results. Numeric arrays come with NumPy, in the follow-up course Data Analysis with Python. Indexing is with square brackets, and it starts at zero. sorted gives a new sorted list and leaves the original alone.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# Indexing starts at <span class="dm-accent">zero</span>
+
+<table class="idx"><tbody>
+<tr><th>index</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td></tr>
+<tr><th>value</th><td>68</td><td>71</td><td>75</td><td>74</td><td>79</td></tr>
+<tr><th>negative</th><td>-5</td><td>-4</td><td>-3</td><td>-2</td><td>-1</td></tr>
+</tbody></table>
+
+```python
+w = [68, 71, 75, 74, 79]
+print(w[1:3], w[:2], w[-2:])
+```
+
+```text
+[71, 75] [68, 71] [74, 79]
+```
+
+<p class="note">A <b>slice</b> such as <code>w&#91;1:3&#93;</code> takes a part of the list. The end index is not included.</p>
+
+<p class="ask" v-click><b>Question</b><code>w&#91;10&#93;</code> and <code>w&#91;3:10&#93;</code>: which one fails?</p>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+.idx { margin: 0 auto 12px; border-collapse: collapse; font-size: 0.95em; }
+.idx td, .idx th { border: 1px solid #c9c4dd; padding: 4px 18px; text-align: center; }
+.idx th { background: var(--dm-surface); font-weight: 600; }
+</style>
+
+<!--
+The first element is index 0, not 1, and the end of a slice is excluded. If you know MATLAB, this is the one that bites: the slice 1:3 is MATLAB 2:3. Negative indexes count from the end, so -1 is the last element, no end keyword needed. Slices give you a new list. If a script is off by one, suspect this first. Question on the slide: index 10 fails with an IndexError. The slice from 3 to 10 does not fail, it gives the two values that exist, 74 and 79. A slice that runs past the end is cut off silently, so a wrong slice gives fewer values, not an error.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# A dict maps <span class="dm-accent">keys</span> to values
+
+```python {all|1|2|3-4|5|all}
+reading = {"station": "WS-0042", "wind_kmh": 75.5}
+print(reading["wind_kmh"])
+reading["temperature_c"] = 7.3
+print(reading.get("rain_mm"))
+print(reading)
+```
+
+<v-click>
+
+```text
+75.5
+None
+{'station': 'WS-0042', 'wind_kmh': 75.5, 'temperature_c': 7.3}
+```
+
+</v-click>
+
+<p class="note">Each entry is a <b>key</b> with its <b>value</b>: <code>"wind_kmh"</code> is a key, <code>75.5</code> is its value.</p>
+
+<p class="ask" v-click><b>Question</b>A dict with a million keys finds one as fast as a dict with ten. How?</p>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+A dictionary looks things up by name instead of by position. If you know MATLAB, it is like a struct, but you use square brackets and quoted keys. A missing key with square brackets is a KeyError, while get returns None, or a default you pass. A dict is the natural way to describe one measurement record with several fields. A list of such dicts is a small table, and that is exactly what the csv module hands you in exercise 06. Question on the slide: it does not search. It calculates a number from the key, a hash, and that number says where the value is stored. Hashes come back in exercise 08: uv.lock stores one for every package.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# A tuple is a <span class="dm-accent">fixed</span> group of values
+
+```python {all|1|2-3|4|all}
+position = (52.01, 4.36)
+latitude, longitude = position
+print(latitude)
+position[0] = 0.0
+```
+
+<v-click>
+
+```text
+52.01
+TypeError: 'tuple' object does not support item assignment
+```
+
+</v-click>
+
+- A **tuple** is written with round brackets and cannot be changed after it is made
+- **Unpacking** gives each value its own name. A function that returns two values returns a tuple
+- A **set** keeps only unique values: `set(["W1", "T1", "W1"])` is `{"W1", "T1"}`
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+The third collection. A tuple looks like a list with round brackets, but you cannot change it: no append, no assigning to an index. Use it for values that belong together and have a fixed meaning by position, such as a coordinate, or a value with its unit. Unpacking on line 2 is the reason you meet tuples every day: one line gives each part its own name, and it is how a function hands back more than one result. The last line fails on purpose, read the error from the right. A set is the fourth collection: it has no order and no duplicates, which makes it the quick way to ask how many different sensors there are, or whether a value is in a group. Lists and dicts carry most of your work. Tuples and sets are the two you need to recognise.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# Four collections, picked by <span class="dm-accent">how you find a value</span>
+
+<DmComparison
+  class="mt-2 four"
+  :rows="['Find by', 'Change it?', 'Fits', 'Example']"
+  :cols="['list', 'tuple', 'dict', 'set']"
+>
+  <template #r0c0>Position, in order</template>
+  <template #r0c1>Position, in order</template>
+  <template #r0c2>Key</template>
+  <template #r0c3>Is it in there?</template>
+
+  <template #r1c0>Yes</template>
+  <template #r1c1>No</template>
+  <template #r1c2>Yes</template>
+  <template #r1c3>Yes, no duplicates</template>
+
+  <template #r2c0>A series of the same kind of value</template>
+  <template #r2c1>A fixed group that belongs together</template>
+  <template #r2c2>One record with named fields</template>
+  <template #r2c3>Unique values, membership</template>
+
+  <template #r3c0><code>speeds[2]</code></template>
+  <template #r3c1><code>lat, lon = pos</code></template>
+  <template #r3c2><code>reading["station"]</code></template>
+  <template #r3c3><code>"W1" in ids</code></template>
+</DmComparison>
+
+<p class="note">An AI assistant will pick one for you unless you say which you want.</p>
+
+<style>
+.four { font-size: 13px; }
+.four code { font-size: 12px; }
+</style>
+
+<!--
+All four can hold the same measurements, and the choice shapes the code that follows. A list is right for a time series: many values of one kind, where order matters and you loop over all of them. A tuple is a list you cannot change: use it for a small fixed group such as a coordinate, or for two results from one function. A dict is right for one record with named fields, where you ask for the wind speed by name and do not have to remember that it was column two. A set answers one question fast: is this value in the group, and how many different values are there. The costs: positions in a list or tuple are easy to mix up, a mistyped dict key fails, and a set forgets the order. Lists and dicts carry most of your work. When you ask an AI assistant for code, say it: "return a list of floats" or "return a dict with these keys". If you do not, it chooses, and you inherit the choice.
+-->
+
+---
+layout: statement
+---
+
+# Exercise 03: <span class="dm-accent">Collections</span>
+
+`exercises/python/03-collections`
+
+<p class="words"><b>Words you can now use</b> list · tuple · index · slice · dict · key · value · set · method</p>
+
+<style>
+.words { font-size: 15px; opacity: 0.9; margin-top: 14px; }
+.words b { margin-right: 8px; }
+</style>
+
+<!--
+Lists, slicing, sorting, a dictionary, a list of dictionaries and a set, all without loops. Watch for the off-by-one in slices.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# <span class="dm-accent">if</span> runs the first branch that is true
+
+<div class="split">
+<div>
+
+```python {all|2|4|6|all}
+wind_kmh = 94
+if wind_kmh > 90:
+    print("ALARM: over limit")
+elif wind_kmh < 5:
+    print("Calm: almost no wind")
+else:
+    print("OK")
+```
+
+<v-click>
+
+```text
+ALARM: over limit
+```
+
+</v-click>
+</div>
+
+<div class="ladder" v-click>
+  <div class="rung hit"><code>wind_kmh &gt; 90</code><span>true: run this branch, skip the rest</span></div>
+  <div class="rung"><code>wind_kmh &lt; 5</code><span>not checked</span></div>
+  <div class="rung"><code>else</code><span>not checked</span></div>
+  <div class="caption">Checked top to bottom, the first true one wins</div>
+</div>
+
+</div>
+
+<p class="note">The <b>condition</b> uses a <b>comparison operator</b>: <code>&gt;</code> <code>&lt;</code> <code>&gt;=</code> <code>==</code>. <b>Indentation</b> of 4 spaces marks the block.</p>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+.ladder { display: flex; flex-direction: column; gap: 10px; }
+.ladder .rung { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-radius: 8px; background: var(--dm-surface); border-left: 4px solid #cacdf9; font-size: 13px; color: #6b6890; }
+.ladder .rung code { background: none !important; font-size: 15px; color: var(--dm-premium); }
+.ladder .hit { background: var(--dm-connecting); border-left-color: var(--dm-premium); color: #fff; }
+.ladder .hit code { color: #fff; }
+.ladder .caption { font-size: 13px; color: var(--dm-premium); opacity: 0.7; text-align: center; }
+</style>
+
+<!--
+Python checks the conditions top to bottom and runs the first block whose condition is true. Each of those blocks is called a branch. Note the colon at the end of each header line, and note that there is no end keyword and no parentheses needed around the condition. If you know MATLAB: it writes elseif, Python writes elif.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# <span class="dm-accent">for</span> runs the block once per element
+
+```python {all|2|1,3|all}
+wind_speeds_kmh = [68, 71, 94]
+for w in wind_speeds_kmh:
+    print(f"{w} km/h")
+
+for i in range(3):
+    print(i)
+```
+
+<v-click>
+
+```text
+68 km/h
+71 km/h
+94 km/h
+0
+1
+2
+```
+
+</v-click>
+
+<p class="note">To <b>iterate</b> is to go through a collection one element at a time. With the position: <code>for n, w in enumerate(wind_speeds_kmh)</code></p>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+A for loop takes each element of a collection in turn and runs the indented block with it. This is the power of the for loop, and the rule from Oliver's Clean Code workshop is do not repeat yourself: if you copy and paste a line and change one value, you want a loop or a function. The specialist's word is iterate: we iterate over the list. Loop over the values directly, you rarely need an index. When you need a count, range gives 0, 1, 2 and stops before the end value, the same exclusive end as slices. There is no end keyword, the indentation closes the loop. A question to ask the room: what is w after the first loop has finished? It is 94, the last value. The loop variable is a normal variable and keeps existing after the loop.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# Most scripts <span class="dm-accent">initialise, loop, test, collect</span>
+
+<div class="split" style="grid-template-columns: 1.6fr 1fr">
+<div>
+
+```python {all|2-3|5-8|10|all}
+wind_speeds_kmh = [68, 71, 94, 74, 91]
+high = []
+total = 0
+
+for w in wind_speeds_kmh:
+    total += w
+    if w > 90:
+        high.append(w)
+
+print(high, round(total / len(wind_speeds_kmh), 2))
+```
+
+<v-click>
+
+```text
+[94, 91] 79.6
+```
+
+</v-click>
+</div>
+
+<DmSteps>
+<DmStep n="1" label="Initialise">An empty list and a zero total</DmStep>
+<DmStep n="2" label="Loop">Take each value in turn</DmStep>
+<DmStep n="3" label="Test">Decide with an <code>if</code></DmStep>
+<DmStep n="4" label="Collect">Report at the end</DmStep>
+</DmSteps>
+
+</div>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+This is the shape of most automation scripts: start with an empty list and a running total, loop over the data, decide with an if, and report at the end. Say it out loud: initialise, loop, test, collect. This pattern is the core of the file exercises later on. Put the if inside the loop, the indentation shows which one is nested in which.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# A <span class="dm-accent">list comprehension</span> is that loop on one line
+
+<DmColumns class="mt-2">
+<DmColumn header="The loop" tone="plain">
+
+```python
+high = []
+for w in wind_speeds_kmh:
+    if w > 90:
+        high.append(w)
+```
+
+</DmColumn>
+<DmColumn header="The comprehension" tone="violet">
+
+```python
+high = [w for w in wind_speeds_kmh if w > 90]
+```
+
+</DmColumn>
+</DmColumns>
+
+```python
+# transform every value
+mph = [w * 0.621371 for w in wind_speeds_kmh]
+
+# the same idea without the brackets
+total_high = sum(w for w in wind_speeds_kmh if w > 90)
+```
+
+<p class="note">One <code>for</code>, one <code>if</code>. Anything more, write the loop.</p>
+
+<style>
+.slidev-code { font-size: 15px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+A comprehension builds a list in one expression: the value to keep, the for, and an optional if. It gives the same list as the loop on the left, using the names from the previous slide. Most Python code, and most of what AI assistants write, uses comprehensions for build-a-list loops, so you must be able to read them. If you know MATLAB, think of logical indexing: speeds(speeds > 90). The second example transforms every value. The sum line is a generator expression: the same idea without the brackets, and no list is built. The rule is one for and one if. Anything more gets hard to read, so write the loop. Exercise 04 has you write two comprehensions.
+-->
+
+---
+layout: statement
+---
+
+# Exercise 04: <span class="dm-accent">Control flow</span>
+
+`exercises/python/04-control-flow`
+
+<p class="words"><b>Words you can now use</b> condition · branch · loop · iterate · block · indentation · comprehension</p>
+
+<style>
+.words { font-size: 15px; opacity: 0.9; margin-top: 14px; }
+.words b { margin-right: 8px; }
+</style>
+
+<!--
+Conditions, for loops and list comprehensions on wind speed readings. The last task finds alarm episodes. Break time after this exercise if the room is ready for it.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# A function <span class="dm-accent">names</span> a piece of logic
+
+```python {all|1-2|4|all}
+def to_mph(wind_kmh):
+    return round(wind_kmh * 0.621371, 1)
+
+print(to_mph(75))
+print(to_mph(100))
+```
+
+<v-click>
+
+```text
+46.6
+62.1
+```
+
+</v-click>
+
+<div v-click>
+
+```mermaid {scale: 0.9}
+flowchart LR
+    I(["75 km/h"]) -- argument --> F["to_mph(wind_kmh)"] -- return --> O(["46.6 mph"])
+    style F fill:#080635,color:#fff,stroke:#080635
+```
+
+</div>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+def defines a function, followed by the name, parameters in parentheses, a colon and an indented body. return hands a value back to the caller. You can define as many functions as you like in the same script (if you know MATLAB: no more one function per file), and there is no end keyword.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# <span class="dm-accent">return</span> passes a value on, print only shows it
+
+```python {all|1-2|4-5|all}
+def double_and_print(x):
+    print(x * 2)
+
+result = double_and_print(4)
+print(result)
+```
+
+<v-click>
+
+```text
+8
+None
+```
+
+</v-click>
+
+<p class="note">A function without <code>return</code> gives back <code>None</code>. Use <code>print</code> to show, <code>return</code> to pass on.</p>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+The most frequent beginner confusion. print shows something on screen for a human, return gives the value to the code that called the function. If you want to use the result in a calculation, the function must return it. The 8 appears because the function printed it, the None is what the function returned.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# A script is small functions plus a <span class="dm-accent">main</span>
+
+<p class="why"><b>Why</b>Small functions can be tested and reused one by one. <code>main</code> shows the order of the work in a few lines.</p>
+
+<div class="split" style="grid-template-columns: 3fr 1fr; gap: 16px">
+
+```python {all|1-3|5-6|8-10|12-13|all}
+def mean(values):
+    """Return the arithmetic mean of a list of numbers."""
+    return sum(values) / len(values)
+
+def summarise(values):
+    return {"min": min(values), "max": max(values), "mean": mean(values)}
+
+def main():
+    wind_speeds_kmh = [68, 71, 94, 74]
+    print(summarise(wind_speeds_kmh))
+
+if __name__ == "__main__":
+    main()
+```
+
+```mermaid {scale: 0.6}
+flowchart TD
+    M["main()"] --> S["summarise()"]
+    S --> N["mean()"]
+    S --> B["min() · max()"]
+    style M fill:#080635,color:#fff,stroke:#080635
+```
+
+</div>
+
+<p class="note">The text in triple quotes is a <b>docstring</b>: it says what the function does.</p>
+
+<style>
+.slidev-code { font-size: 13.5px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+Real scripts are small functions that call each other, plus a main function that does the work. The string right under def is a docstring: the function's documentation, shown by help() and by your editor on hover. On comments in general: a comment explains why, the code says what. Delete commented-out code instead of keeping it around. The last two lines mean: run main only when this file is started directly, not when another script imports it. You will see this phrase in most generated code; it is optional in small scripts, but report.py in exercise 05 needs it. The output is a dictionary with min 68, max 94 and mean 76.75.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# Type hints tell you <span class="dm-accent">how to call</span> a function
+
+```python
+def to_mph(wind_kmh: float, decimals: int = 1) -> float:
+    return round(wind_kmh * 0.621371, decimals)
+```
+
+<div class="grid-3 mt-4">
+<DmInfoCard icon="i-mdi-import" title="wind_kmh: float">
+
+The parameter and the type it expects
+
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-tune-variant" title="decimals: int = 1">
+
+A type and a default value, so you may leave it out
+
+</DmInfoCard>
+<DmInfoCard icon="i-mdi-export" icon-tone="navy" title="-> float">
+
+The type of the value that comes back
+
+</DmInfoCard>
+</div>
+
+<p class="note">Hints are documentation that the editor and tools can check. Python does not enforce them when the script runs.</p>
+
+<p class="ask" v-click><b>Question</b>The hint says <code>float</code>. What happens with <code>to_mph("75")</code>?</p>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+.hints li { margin-bottom: 6px; }
+</style>
+
+<!--
+AI assistants write type hints all the time, so you need to be able to read them. Checking them with a type checker is a topic for a later course. A hint after a colon says which type a parameter expects, the arrow says what comes back. They are promises, not guards: calling to_mph with the text "75" is accepted at the call and only fails inside, at the multiplication, with a TypeError. The value for you is that the signature alone tells you how to call the function. We do not use hints in the other examples today, to keep them short. Question on the slide: Python does not check the hint, so the call starts. It fails one line later, inside the function, with a TypeError on the multiplication. The editor and a type checker would have warned you before running.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# <span class="dm-accent">import</span> gives you ready-made tools like math
+
+```python {all|1|2|4-7|9|all}
+import math
+from math import sqrt
+
+diameter_m = 0.2
+area_m2 = math.pi * (diameter_m / 2) ** 2
+water_l = 0.5
+print(round(water_l / area_m2, 2))
+
+print(math.isclose(0.1 + 0.2, 0.3), sqrt(16))
+```
+
+<v-click>
+
+```text
+15.92
+True 4.0
+```
+
+</v-click>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+import makes a module available, and you reach its contents with a dot: math.pi. The second form, from math import sqrt, brings one name in so you write sqrt without the prefix. You will see both, and from pathlib import Path in exercise 06 is the second form. Here we compute rainfall: a rain gauge with a 20 cm funnel collected 0.5 litres, and one litre per square metre is one millimetre of rain, so that is 15.92 mm. Floats are binary approximations, so 0.1 + 0.2 is not exactly 0.3 and you should never compare floats with equality. math.isclose is the safe way. The standard library comes with Python, already installed. Other useful names are math.log, math.floor and math.ceil.
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# Move code outward <span class="dm-accent">only when you need to</span>
+
+<DmComparison
+  class="mt-2"
+  :rows="['Lines in the script', 'A function', 'A module']"
+  :cols="['Use it when', 'The cost']"
+>
+  <template #r0c0>You do it once, in a few lines</template>
+  <template #r0c1>Copy and paste when you need it again</template>
+
+  <template #r1c0>You repeat it, or it deserves a name</template>
+  <template #r1c1>A little structure to read through</template>
+
+  <template #r2c0>Several scripts need the same functions</template>
+  <template #r2c1>One more file, and an <code>import</code></template>
+</DmComparison>
+
+<p class="note">An AI assistant will pick one for you unless you say which you want.</p>
+
+<!--
+Three places the same logic can live. Straight in the script is fine for a one-off. Once you repeat something, or a block of lines needs a comment to explain it, give it a name: a function. When a second script needs the same function, move it to its own .py file, a module, and import it, exactly like the math import on the previous slide: from conversions import kmh_to_mph. Do not start with modules: move code outward only when the need shows up. Keep it simple: the simplest version that works is the one to keep. Assistants tend to go to one extreme, either one long script or many small files, so tell your assistant which level you want: "keep it in one file, with a function per step".
+-->
+
+---
+layout: default
+label: 3 · Language fundamentals
+---
+
+# A test says what <span class="dm-accent">correct</span> means
+
+```python
+import pytest
+import conversions
+
+def test_kmh_to_mph():
+    assert conversions.kmh_to_mph(1) == pytest.approx(0.621371)
+```
+
+<DmProcess class="mt-6">
+<DmPhase label="Red: run, read the failure" />
+<DmPhase label="Green: make it pass" />
+<DmPhase label="Test first: write the next test" />
+</DmProcess>
+
+<p class="note">This loop is <b>test-driven development</b>.</p>
+
+<p class="note"><code>assert</code> states an <b>assertion</b>: a claim that must be true, or the test fails.</p>
+
+<style>
+.slidev-code { font-size: 17px !important; line-height: 1.5 !important; }
+</style>
+
+<!--
+This ties back to the first question for judging code: is it correct? A test is a small function whose name starts with test and that contains an assertion: a statement that must be true. Here: 1 km/h is 0.621371 mph, and pytest.approx compares floats with a tiny tolerance, because floats carry small rounding errors. Red: run the tests and read the failure. Green: write the function until the test passes. Test first: write the next test, test_mph_to_kmh, before mph_to_kmh exists. A test is the most precise way to tell a colleague or an AI assistant what you want, and the way to check what comes back. In exercise 05 the given tests are the specification of two functions, and you write the tests for a third function before it exists.
+-->
+
+---
+layout: statement
+---
+
+# Exercise 05: <span class="dm-accent">Functions</span>
+
+`exercises/python/05-functions`
+
+<p class="words"><b>Words you can now use</b> function · argument · return value · type hint · test · assertion · test-driven development · import · module</p>
+
+<style>
+.words { font-size: 15px; opacity: 0.9; margin-top: 14px; }
+.words b { margin-right: 8px; }
+</style>
+
+<!--
+Write, call and combine small functions, test first: run the given tests, see them fail, and make them pass. This is the building block for everything that follows.
+-->
